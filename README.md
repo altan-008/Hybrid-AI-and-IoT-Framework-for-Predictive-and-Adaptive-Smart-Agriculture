@@ -1,0 +1,1 @@
+# Hybrid-AI-and-IoT-Framework-for-Predictive-and-Adaptive-Smart-Agriculture
