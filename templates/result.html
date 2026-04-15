@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Result - Smart Agriculture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    background: #111;
+    padding: 20px;
+}
+
+.sidebar h2 {
+    color: #00ffcc;
+}
+
+.sidebar a {
+    display: block;
+    margin: 20px 0;
+    color: white;
+    text-decoration: none;
+}
+
+.sidebar a:hover {
+    color: #00ffcc;
+}
+
+/* MAIN */
+.main {
+    margin-left: 240px;
+    padding: 40px;
+}
+
+/* CARD */
+.card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+/* RESULT GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+/* RESULT BOX */
+.box {
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.on { background: rgba(0,255,100,0.2); }
+.off { background: rgba(255,0,0,0.2); }
+.info { background: rgba(0,200,255,0.2); }
+
+/* BUTTON */
+button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    background: #00ffcc;
+    cursor: pointer;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>🌱 SmartAgri</h2>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/analytics">Analytics</a>
+    <a href="/report">Report</a>
+    <a href="/logout">Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <h2>🤖 AI Decision Result</h2>
+
+    <!-- RESULT CARD -->
+    <div class="card">
+
+        <div class="grid">
+
+            <div id="decisionBox" class="box info">
+                🚿 Pump: <br><b id="decision">--</b>
+            </div>
+
+            <div class="box info">
+                ⏱ Duration: <br><b id="duration">--</b> sec
+            </div>
+
+            <div class="box info">
+                🧪 Fertilizer: <br><b id="fert">--</b>
+            </div>
+
+        </div>
+
+        <button onclick="refreshResult()">🔄 Refresh Result</button>
+
+    </div>
+
+</div>
+
+<script>
+async function loadResult(){
+    let res = await fetch('/result');
+    let d = await res.json();
+
+    document.getElementById('decision').innerText = d.decision;
+    document.getElementById('duration').innerText = d.duration;
+    document.getElementById('fert').innerText = d.fertilizer;
+
+    let box = document.getElementById('decisionBox');
+
+    if(d.decision === "ON"){
+        box.className = "box on";
+    } else {
+        box.className = "box off";
+    }
+}
+
+function refreshResult(){
+    loadResult();
+}
+
+// AUTO LOAD
+setInterval(loadResult, 3000);
+loadResult();
+</script>
+
+</body>
+</html>

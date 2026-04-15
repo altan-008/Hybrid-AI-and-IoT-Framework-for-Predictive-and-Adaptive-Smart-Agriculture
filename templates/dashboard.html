@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Irrigation Pro</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #0f172a, #020617);
+    color: white;
+    min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+    text-align: center;
+    padding: 20px;
+    font-size: 28px;
+    font-weight: 600;
+    color: #22c55e;
+}
+
+/* GRID */
+.container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+/* GLASS CARD */
+.card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 15px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+/* TITLE */
+.card h3 {
+    margin-bottom: 15px;
+    color: #22c55e;
+}
+
+/* INPUTS */
+select, input {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+}
+
+/* BUTTONS */
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: black;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+/* STATUS */
+.status {
+    margin-top: 10px;
+    font-weight: 600;
+}
+
+.online { color: #22c55e; }
+.offline { color: red; }
+
+/* SENSOR VALUES */
+.value {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* RESULT BOX */
+.result span {
+    font-weight: bold;
+    color: #22c55e;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">🌱 Smart Irrigation Pro Dashboard</div>
+<div style="position:absolute; top:20px; right:20px;">
+    <button onclick="logout()" style="background:red; color:white;">
+        Logout
+    </button>
+</div>
+<div class="container">
+
+<!-- SERIAL -->
+<div class="card">
+    <h3>🔌 Device Connection</h3>
+    <select id="ports"></select>
+    <button onclick="loadPorts()">Refresh Ports</button>
+    <button onclick="connect()">Connect</button>
+    <button onclick="disconnect()">Disconnect</button>
+    <div id="status" class="status offline">Disconnected</div>
+</div>
+
+<!-- SENSOR -->
+<div class="card">
+    <h3>📡 Live Sensors</h3>
+    <p>🌱 Moisture: <span id="moisture" class="value">0</span>%</p>
+    <p>🌡 Temperature: <span id="temp" class="value">0</span>°C</p>
+    <p>💧 Humidity: <span id="hum" class="value">0</span>%</p>
+</div>
+
+<!-- INPUT -->
+<div class="card">
+    <h3>🌾 Input Parameters</h3>
+    <select id="crop"></select>
+    <select id="soil"></select>
+    <input type="number" id="rainfall" placeholder="Rainfall (mm)">
+    <button onclick="predict()">Run AI Prediction</button>
+</div>
+
+<!-- RESULT -->
+<div class="card result">
+    <h3>🤖 AI Decision</h3>
+    <p>🚿 Pump: <span id="pump">-</span></p>
+    <p>⏱ Duration: <span id="duration">-</span> sec</p>
+    <p>🌿 Fertilizer: <span id="fert">-</span></p>
+</div>
+<!-- ALERTS -->
+<div class="card">
+    <h3>🚨 Alerts</h3>
+    <p id="alertMsg" style="font-weight:bold;">No alerts</p>
+</div>
+
+<!-- FERTILIZER DETAILS -->
+<div class="card">
+    <h3>🌿 Fertilizer Info</h3>
+    <p id="fertDetails">Select prediction to view details</p>
+</div>
+
+<!-- MANUAL -->
+<div class="card">
+    <h3>🎮 Manual Control</h3>
+    <input type="number" id="manualDuration" placeholder="Duration (sec)">
+    <button onclick="manualPump(1)">Turn ON</button>
+    <button onclick="manualPump(0)">Turn OFF</button>
+</div>
+
+</div>
+
+<script>
+
+// PORTS
+function loadPorts(){
+    fetch('/ports').then(r=>r.json()).then(data=>{
+        let p=document.getElementById('ports');
+        p.innerHTML="";
+        data.forEach(port=>{
+            let opt=document.createElement('option');
+            opt.value=port;
+            opt.text=port;
+            p.appendChild(opt);
+        });
+    });
+}
+
+// CONNECT
+function connect(){
+    let port=document.getElementById('ports').value;
+    fetch('/connect',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({port})
+    })
+    .then(r=>r.json())
+    .then(()=>{
+        let s=document.getElementById('status');
+        s.innerText="Connected";
+        s.className="status online";
+    });
+}
+
+// DISCONNECT
+function disconnect(){
+    fetch('/disconnect',{method:'POST'}).then(()=>{
+        let s=document.getElementById('status');
+        s.innerText="Disconnected";
+        s.className="status offline";
+    });
+}
+
+// SENSOR UPDATE
+function updateData(){
+    fetch('/data').then(r=>r.json()).then(d=>{
+        document.getElementById('moisture').innerText=d.moisture;
+        document.getElementById('temp').innerText=d.temperature;
+        document.getElementById('hum').innerText=d.humidity;
+        checkAlerts(d.moisture);
+    });
+}
+setInterval(updateData,2000);
+
+// OPTIONS
+fetch('/options').then(r=>r.json()).then(d=>{
+    let crop=document.getElementById('crop');
+    let soil=document.getElementById('soil');
+
+    d.crops.forEach(c=>{
+        let o=document.createElement('option');
+        o.value=c; o.text=c;
+        crop.appendChild(o);
+    });
+
+    d.soils.forEach(s=>{
+        let o=document.createElement('option');
+        o.value=s; o.text=s;
+        soil.appendChild(o);
+    });
+});
+// ================= ALERT SYSTEM =================
+function checkAlerts(moisture){
+    let alertBox = document.getElementById('alertMsg');
+
+    if(moisture < 30){
+        alertBox.innerText = "⚠ Low Moisture! Irrigation required";
+        alertBox.style.color = "red";
+    }
+    else if(moisture < 50){
+        alertBox.innerText = "⚠ Moderate Moisture - Monitor field";
+        alertBox.style.color = "orange";
+    }
+    else{
+        alertBox.innerText = "✅ Soil condition is good";
+        alertBox.style.color = "#22c55e";
+    }
+}
+// ================= FERTILIZER DETAILS =================
+function getFertilizerInfo(name){
+
+    let info = {
+        "Urea": "High nitrogen fertilizer. Boosts leaf growth. Use for early crop stage.",
+        "DAP": "Contains Nitrogen & Phosphorus. Good for root development.",
+        "Potash": "Improves crop quality & disease resistance.",
+        "Compost": "Organic fertilizer. Improves soil structure and fertility.",
+        "NPK": "Balanced fertilizer with Nitrogen, Phosphorus, Potassium.",
+        "Ammonium Sulphate": "Provides nitrogen and sulfur. Enhances protein synthesis."
+    };
+
+    return info[name] || "General fertilizer used to improve crop yield.";
+}
+
+// PREDICT
+function predict(){
+    let data={
+        moisture:document.getElementById('moisture').innerText,
+        temperature:document.getElementById('temp').innerText,
+        humidity:document.getElementById('hum').innerText,
+        crop:document.getElementById('crop').value,
+        soil:document.getElementById('soil').value,
+        rainfall:document.getElementById('rainfall').value
+    };
+
+    fetch('/predict',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(data)
+    })
+    .then(r=>r.json())
+    .then(res=>{
+        document.getElementById('pump').innerText=res.pump ? "ON" : "OFF";
+        document.getElementById('duration').innerText=res.duration;
+        document.getElementById('fert').innerText=res.fertilizer;
+        document.getElementById('fertDetails').innerText = getFertilizerInfo(r.fertilizer);
+    });
+}
+
+
+function logout(){
+    // Clear any stored data (future use)
+    localStorage.clear();
+    sessionStorage.clear();
+
+    // Redirect to login page
+    window.location.href = "/";
+}
+
+// MANUAL
+function manualPump(state){
+    let duration=document.getElementById('manualDuration').value;
+
+    fetch('/manual_pump',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({state,duration})
+    });
+}
+
+// INIT
+loadPorts();
+
+</script>
+
+</body>
+</html>

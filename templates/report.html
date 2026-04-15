@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Project Report - Smart Agriculture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    background: #111;
+    padding: 20px;
+}
+
+.sidebar h2 {
+    color: #00ffcc;
+}
+
+.sidebar a {
+    display: block;
+    margin: 20px 0;
+    color: white;
+    text-decoration: none;
+}
+
+.sidebar a:hover {
+    color: #00ffcc;
+}
+
+/* MAIN */
+.main {
+    margin-left: 240px;
+    padding: 40px;
+}
+
+/* CARD */
+.card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(12px);
+    padding: 25px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+}
+
+/* TITLE */
+h2 {
+    color: #00ffcc;
+}
+
+/* BUTTON */
+button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    background: #00ffcc;
+    cursor: pointer;
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>🌱 SmartAgri</h2>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/analytics">Analytics</a>
+    <a href="/report">Report</a>
+    <a href="/logout">Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<h2>📄 Project Report</h2>
+
+<!-- ABSTRACT -->
+<div class="card">
+    <h3>Abstract</h3>
+    <p>
+        This project presents a Hybrid AI and IoT-based smart agriculture system designed 
+        to optimize irrigation using real-time sensor data and predictive analytics. 
+        Environmental parameters such as soil moisture, temperature, and humidity are 
+        collected using IoT devices and processed through machine learning models. 
+        The system intelligently predicts irrigation requirements, determines watering 
+        duration, and recommends fertilizers, ensuring efficient resource utilization 
+        and sustainable farming practices.
+    </p>
+</div>
+
+<!-- OBJECTIVE -->
+<div class="card">
+    <h3>Objectives</h3>
+    <ul>
+        <li>Real-time monitoring of agricultural parameters</li>
+        <li>AI-based irrigation prediction</li>
+        <li>Automated pump control</li>
+        <li>Fertilizer recommendation system</li>
+        <li>Water conservation and smart farming</li>
+    </ul>
+</div>
+
+<!-- TECHNOLOGIES -->
+<div class="card">
+    <h3>Technologies Used</h3>
+    <ul>
+        <li>ESP8266 (IoT)</li>
+        <li>Flask (Backend)</li>
+        <li>Machine Learning (Scikit-learn)</li>
+        <li>HTML, CSS, JavaScript (Frontend)</li>
+        <li>Serial Communication</li>
+    </ul>
+</div>
+
+<!-- AI MODEL -->
+<div class="card">
+    <h3>AI Model Description</h3>
+    <p>
+        A Random Forest classifier is used for irrigation prediction, while a regression 
+        model determines irrigation duration. A decision tree classifier recommends 
+        fertilizers based on environmental conditions and crop type. The models are 
+        trained using a synthetic dataset of 10,000 records.
+    </p>
+</div>
+
+<!-- LIVE RESULT -->
+<div class="card">
+    <h3>Latest AI Result</h3>
+    <p>Decision: <b id="decision">--</b></p>
+    <p>Duration: <b id="duration">--</b></p>
+    <p>Fertilizer: <b id="fert">--</b></p>
+
+    <button onclick="loadResult()">🔄 Refresh</button>
+</div>
+
+<!-- CONCLUSION -->
+<div class="card">
+    <h3>Conclusion</h3>
+    <p>
+        The integration of AI and IoT significantly enhances agricultural efficiency by 
+        enabling data-driven irrigation decisions. This system reduces water wastage, 
+        improves crop productivity, and minimizes manual intervention, contributing to 
+        sustainable agriculture.
+    </p>
+</div>
+
+</div>
+
+<script>
+async function loadResult(){
+    let res = await fetch('/result');
+    let d = await res.json();
+
+    document.getElementById('decision').innerText = d.decision;
+    document.getElementById('duration').innerText = d.duration;
+    document.getElementById('fert').innerText = d.fertilizer;
+}
+
+setInterval(loadResult, 5000);
+loadResult();
+</script>
+
+</body>
+</html>

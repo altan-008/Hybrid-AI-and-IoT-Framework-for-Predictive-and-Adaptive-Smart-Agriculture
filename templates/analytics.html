@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Analytics - Smart Agriculture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #0f2027;
+    color: white;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    background: #111;
+    padding: 20px;
+}
+
+.sidebar h2 {
+    color: #00ffcc;
+}
+
+.sidebar a {
+    display: block;
+    margin: 20px 0;
+    color: white;
+    text-decoration: none;
+}
+
+.sidebar a:hover {
+    color: #00ffcc;
+}
+
+/* MAIN */
+.main {
+    margin-left: 240px;
+    padding: 30px;
+}
+
+/* CARD */
+.card {
+    background: #1c2b36;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>🌱 SmartAgri</h2>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/analytics">Analytics</a>
+    <a href="/report">Report</a>
+    <a href="/logout">Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<h2>📊 Analytics Dashboard</h2>
+
+<div class="grid">
+
+    <div class="card">
+        <h3>🌡 Temperature Trend</h3>
+        <canvas id="tempChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h3>💧 Humidity Trend</h3>
+        <canvas id="humChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h3>🌱 Soil Moisture Trend</h3>
+        <canvas id="moistChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h3>📈 Combined Overview</h3>
+        <canvas id="combinedChart"></canvas>
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+// CHART INIT
+let tempChart = new Chart(document.getElementById("tempChart"), {
+    type: 'line',
+    data: { labels: [], datasets: [{ label: 'Temp', data: [] }] }
+});
+
+let humChart = new Chart(document.getElementById("humChart"), {
+    type: 'line',
+    data: { labels: [], datasets: [{ label: 'Humidity', data: [] }] }
+});
+
+let moistChart = new Chart(document.getElementById("moistChart"), {
+    type: 'line',
+    data: { labels: [], datasets: [{ label: 'Moisture', data: [] }] }
+});
+
+let combinedChart = new Chart(document.getElementById("combinedChart"), {
+    type: 'line',
+    data: {
+        labels: [],
+        datasets: [
+            { label: 'Temp', data: [] },
+            { label: 'Humidity', data: [] },
+            { label: 'Moisture', data: [] }
+        ]
+    }
+});
+
+// FETCH HISTORY
+async function loadHistory(){
+    let res = await fetch('/history');
+    let data = await res.json();
+
+    let labels = [];
+    let temp = [];
+    let hum = [];
+    let moist = [];
+
+    data.forEach(d => {
+        labels.push(new Date(d.timestamp).toLocaleTimeString());
+        temp.push(d.temperature);
+        hum.push(d.humidity);
+        moist.push(d.moisture);
+    });
+
+    // UPDATE CHARTS
+    tempChart.data.labels = labels;
+    tempChart.data.datasets[0].data = temp;
+    tempChart.update();
+
+    humChart.data.labels = labels;
+    humChart.data.datasets[0].data = hum;
+    humChart.update();
+
+    moistChart.data.labels = labels;
+    moistChart.data.datasets[0].data = moist;
+    moistChart.update();
+
+    combinedChart.data.labels = labels;
+    combinedChart.data.datasets[0].data = temp;
+    combinedChart.data.datasets[1].data = hum;
+    combinedChart.data.datasets[2].data = moist;
+    combinedChart.update();
+}
+
+// AUTO UPDATE
+setInterval(loadHistory, 4000);
+loadHistory();
+
+</script>
+
+</body>
+</html>
